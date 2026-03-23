@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Java Socket Programming | Interactive Guide</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --accent: #3498db;
+            --bg: #f4f7f6;
+            --code-bg: #1e1e1e;
+            --success: #27ae60;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            background: var(--bg);
+            color: var(--primary);
+            margin: 0;
+            padding: 0;
+        }
+
+        header {
+            background: var(--primary);
+            color: white;
+            padding: 2rem 10%;
+            text-align: center;
+        }
+
+        .container {
+            width: 85%;
+            margin: 20px auto;
+        }
+
+        /* Interactive Process Flow */
+        .flow-container {
+            display: flex;
+            justify-content: space-around;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            margin-bottom: 40px;
+        }
+
+        .step {
+            text-align: center;
+            flex: 1;
+            position: relative;
+        }
+
+        .step i {
+            font-size: 2rem;
+            color: var(--accent);
+            background: #ebf5fb;
+            padding: 20px;
+            border-radius: 50%;
+            transition: 0.3s;
+        }
+
+        .step:hover i {
+            transform: scale(1.1);
+            background: var(--accent);
+            color: white;
+        }
+
+        /* Code Comparison Side-by-Side */
+        .code-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .code-card {
+            background: var(--code-bg);
+            color: #dcdcdc;
+            padding: 20px;
+            border-radius: 8px;
+            overflow-x: auto;
+            border-top: 5px solid var(--accent);
+        }
+
+        .card-title {
+            color: white;
+            font-weight: bold;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        pre { margin: 0; font-family: 'Consolas', monospace; font-size: 14px; }
+        .comment { color: #6a9955; }
+        .keyword { color: #569cd6; }
+        .string { color: #ce9178; }
+
+        h2 { border-bottom: 2px solid var(--accent); padding-bottom: 10px; margin-top: 40px; }
+
+        .badge {
+            background: var(--accent);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>🚀 Java Socket Programming Masterclass</h1>
+    <p>From Basic TCP to Multi-threaded Chat Apps</p>
+</header>
+
+<div class="container">
+
+    <h2>1. The TCP Connection Lifecycle</h2>
+    <p>Before data moves, a "Handshake" must occur. This is the logic flow of every TCP program:</p>
+    
+    <div class="flow-container">
+        <div class="step">
+            <i class="fas fa-plug"></i>
+            <p><strong>Socket()</strong><br>Create Endpoint</p>
+        </div>
+        <div class="step">
+            <i class="fas fa-map-marker-alt"></i>
+            <p><strong>Bind()</strong><br>Assign Port</p>
+        </div>
+        <div class="step">
+            <i class="fas fa-ear-listen"></i>
+            <p><strong>Listen()</strong><br>Wait for Client</p>
+        </div>
+        <div class="step">
+            <i class="fas fa-handshake"></i>
+            <p><strong>Accept()</strong><br>Establish Link</p>
+        </div>
+        <div class="step">
+            <i class="fas fa-sync"></i>
+            <p><strong>Read/Write</strong><br>Exchange Data</p>
+        </div>
+    </div>
+
+    <h2>2. Implementation: Multi-Threaded Chat</h2>
+    <p>This allows multiple users to talk to one server simultaneously without blocking each other.</p>
+
+    <div class="code-grid">
+        <div class="code-card">
+            <div class="card-title"><i class="fas fa-server"></i> Server Logic (The Hub) <span class="badge">Threaded</span></div>
+<pre>
+<span class="keyword">while</span>(true) {
+    <span class="comment">// Wait for client</span>
+    Socket s = server.accept(); 
+    
+    <span class="comment">// HAND OFF TO NEW THREAD</span>
+    <span class="keyword">new</span> Thread(<span class="keyword">new</span> ClientHandler(s)).start();
+    
+    <span class="comment">// Server is now FREE to accept 
+    // the next client immediately!</span>
+}
+</pre>
+        </div>
+
+        <div class="code-card" style="border-top-color: var(--success);">
+            <div class="card-title"><i class="fas fa-laptop"></i> Client Logic (The User)</div>
+<pre>
+<span class="comment">// Thread 1: Always listen for data</span>
+<span class="keyword">new</span> Thread(() -> {
+    String msg = in.readLine();
+    System.out.println(msg);
+}).start();
+
+<span class="comment">// Thread 2: Main thread for typing</span>
+<span class="keyword">while</span>(true) {
+    String out = scanner.nextLine();
+    writer.println(out);
+}
+</pre>
+        </div>
+    </div>
+
+    <h2>3. Summary of Application Scenarios</h2>
+    <table style="width:100%; border-collapse: collapse; background: white; margin-bottom: 50px;">
+        <tr style="background: var(--primary); color: white;">
+            <th style="padding: 15px; text-align: left;">Scenario</th>
+            <th style="padding: 15px; text-align: left;">Mechanism</th>
+            <th style="padding: 15px; text-align: left;">Best For...</th>
+        </tr>
+        <tr style="border-bottom: 1px solid #ddd;">
+            <td style="padding: 15px;"><b>Basic TCP</b></td>
+            <td style="padding: 15px;">One-time Request/Response</td>
+            <td style="padding: 15px;">Simple Data Fetching</td>
+        </tr>
+        <tr style="border-bottom: 1px solid #ddd;">
+            <td style="padding: 15px;"><b>Iterative</b></td>
+            <td style="padding: 15px;">Turn-based (Blocking)</td>
+            <td style="padding: 15px;">Learning Basic Logic</td>
+        </tr>
+        <tr style="border-bottom: 1px solid #ddd;">
+            <td style="padding: 15px;"><b>Multi-Threaded</b></td>
+            <td style="padding: 15px;">Parallel Streams</td>
+            <td style="padding: 15px;">Real-time Chat / Multiplayer</td>
+        </tr>
+    </table>
+
+</div>
+
+<footer style="text-align: center; padding: 20px; background: #ddd; margin-top: 50px;">
+    <p>Prepared for Computer Science Students • Socket Programming Module 2026</p>
+</footer>
+
+</body>
+</html>
